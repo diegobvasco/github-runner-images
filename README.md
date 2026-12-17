@@ -11,7 +11,7 @@ All images are published to `ghcr.io/diegobvasco/github-runner` (amd64):
 
 | Tag | Source | Contents |
 | --- | --- | --- |
-| `base` | `images/base` | Official runner image + `git`, `curl`, `unzip`, `sudo`, `ca-certificates`, `jq`, `make`, `build-essential`, `docker.io` |
+| `base` | `images/base` | Official runner image + `git`, `curl`, `unzip`, `sudo`, `ca-certificates`, `jq`, `make`, `build-essential`, `docker.io`, `docker-compose-v2` (`docker compose` CLI plugin) |
 | `php8.4` | `images/php/8.4` | PHP 8.4 (mbstring, curl, xml, pcov, mysql, sqlite3) + Composer |
 | `php8.5` | `images/php/8.5` | PHP 8.5 (mbstring, curl, xml, pcov, mysql, sqlite3) + Composer |
 | `phpmulti` | `images/php/multi` | PHP 8.1–8.6 via `update-alternatives`, wide extension set, Composer |
@@ -108,3 +108,10 @@ docker run -it --rm ghcr.io/diegobvasco/github-runner:phpmulti bash
 
 The images contain the standard actions-runner layout (user `runner`), so they
 can also back self-hosted runners.
+
+`docker`, `docker buildx` and `docker compose` are available in every image.
+They are CLI-side only: jobs need an engine to talk to. Under ARC's dind mode
+(the chart default) that is the `docker:dind` sidecar reached through
+`DOCKER_HOST=unix:///var/run/docker.sock`; the upstream image alone has **no**
+Compose plugin, which is why `docker.io` + `docker-compose-v2` are layered on
+top in `images/base`.
