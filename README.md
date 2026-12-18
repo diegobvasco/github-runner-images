@@ -11,13 +11,24 @@ All images are published to `ghcr.io/diegobvasco/github-runner` (amd64):
 
 | Tag | Source | Contents |
 | --- | --- | --- |
-| `base` | `images/base` | Official runner image + `git`, `curl`, `unzip`, `sudo`, `ca-certificates`, `jq`, `make`, `build-essential`, `docker.io`, `docker-compose-v2` (`docker compose` CLI plugin) |
+| `base` | `images/base` | Official runner image + `git`, `curl`, `unzip`, `sudo`, `ca-certificates`, `jq`, `make`, `build-essential`, `zstd`, `docker.io`, `docker-compose-v2` (`docker compose` CLI plugin), Node 24 (NodeSource) + Playwright CLI 1.64.1 (Chromium + system libs baked), Rust 1.99.1 (rustup, minimal profile) |
 | `php8.4` | `images/php/8.4` | PHP 8.4 (mbstring, curl, xml, pcov, mysql, sqlite3) + Composer |
 | `php8.5` | `images/php/8.5` | PHP 8.5 (mbstring, curl, xml, pcov, mysql, sqlite3) + Composer |
 | `phpmulti` | `images/php/multi` | PHP 8.1–8.6 via `update-alternatives`, wide extension set, Composer |
 
 Dependent images build `FROM ghcr.io/diegobvasco/github-runner:base`, so the
 base image is always built first.
+
+Two base-image pins are load-bearing for CI consumers and are bumped
+deliberately, together with the consumer:
+
+- **Rust `1.99.1`** — the exact toolchain classroom-tasks' `backend/Dockerfile`
+  builds with. Bump it with that Dockerfile so CI and production compile with
+  the same compiler (and rust-cache keys stay stable).
+- **Playwright `1.64.1`** — the `@playwright/test` version the e2e suite runs;
+  the CLI version decides which Chromium revision is baked in. A suite bump
+  adds the new revision at run time (CI's `playwright install`), so a missed
+  pin costs a download, not a failure.
 
 ## How builds decide what to build
 
